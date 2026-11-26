@@ -1,12 +1,19 @@
+#include <string>
 #include <vq/core/resource/ResourceManager.hpp>
 #include <vq/graphics/geometry/Geometry.hpp>
+#include <vq/graphics/material/PhysicalMaterial.hpp>
 #include <vq/graphics/renderer/Renderer.hpp>
 #include <vq/graphics/scene_graph/CameraTransformNode.hpp>
 #include <vq/graphics/scene_graph/GeometryNode.hpp>
 #include <vq/graphics/scene_graph/Scene.hpp>
 #include <vq/graphics/scene_graph/WorldTransformNode.hpp>
+#include <vq/graphics/texture/Texture2D.hpp>
 #include <vq/graphics/transform/PerspectiveProjectionTransform.hpp>
 #include <vq/io/Window.hpp>
+
+/*----------------------------------------------------------------------------*/
+
+static const std::string s_base_resource_path = FAS_RESOURCE_PATH;
 
 /*----------------------------------------------------------------------------*/
 
@@ -45,6 +52,15 @@ int main(void) {
         vq::core::resource::ResourceManager::get_instance();
     resource_manager.load_resource<vq::graphics::geometry::Geometry>(
         "test_geometry");
+    resource_manager.load_resource<vq::graphics::texture::Texture2D>(
+        "brick_albedo", s_base_resource_path + "textures/brick_albedo.jpg");
+    resource_manager.load_resource<vq::graphics::texture::Texture2D>(
+        "brick_metallic", s_base_resource_path + "textures/brick_metallic.jpg");
+    resource_manager.load_resource<vq::graphics::texture::Texture2D>(
+        "brick_normal", s_base_resource_path + "textures/brick_normal.jpg");
+    resource_manager.load_resource<vq::graphics::texture::Texture2D>(
+        "brick_roughness",
+        s_base_resource_path + "textures/brick_roughness.jpg");
 
     auto test_geometry_handle =
         resource_manager.get_resource<vq::graphics::geometry::Geometry>(
@@ -67,6 +83,9 @@ int main(void) {
              1.0, 0.0, //
              0.5, 1.0});
     test_geometry_handle.get().set_indices({0, 1, 2});
+
+    vq::graphics::material::PhysicalMaterial brick_material(
+        "brick_albedo", "brick_normal", "brick_metallic", "brick_roughness");
 
     vq::graphics::scene_graph::Scene scene;
     vq::graphics::renderer::Renderer renderer;

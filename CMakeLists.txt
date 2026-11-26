@@ -12,5 +12,7 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
     set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -gdwarf-4 -O0")
 endif()
 
+set(FAS_RESOURCE_PATH "${CMAKE_CURRENT_LIST_DIR}/resources/")
+
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/3rdparty/VQ)
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/src)
