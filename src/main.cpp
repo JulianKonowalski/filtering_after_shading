@@ -167,6 +167,25 @@ class WindowMouseHandler
     vq::graphics::camera::ICamera& m_camera;
 };
 
+class WindowResizeHandler
+    : public vq::core::event::EventHandler<vq::io::WindowResizeEvent> {
+  public:
+    WindowResizeHandler(vq::graphics::renderer::Renderer& renderer,
+                        vq::graphics::camera::ICamera& camera)
+        : m_renderer(renderer), m_camera(camera) {}
+
+    void handle(vq::io::WindowResizeEvent& event) noexcept override {
+        m_camera.get_projection_transform().set_viewport_aspect_ratio(
+            static_cast<float>(event.width) / static_cast<float>(event.height));
+        m_renderer.set_viewport_width(event.width);
+        m_renderer.set_viewport_height(event.height);
+    }
+
+  private:
+    vq::graphics::renderer::Renderer& m_renderer;
+    vq::graphics::camera::ICamera& m_camera;
+};
+
 /*----------------------------------------------------------------------------*/
 
 int main(void) {
@@ -244,8 +263,10 @@ int main(void) {
 
     WindowKeyHandler key_handler(camera);
     WindowMouseHandler mouse_handler(camera);
+    WindowResizeHandler resize_handler(renderer, camera);
     window.attach_event_handler(key_handler);
     window.attach_event_handler(mouse_handler);
+    window.attach_event_handler(resize_handler);
 
     auto& projection_transform = camera.get_projection_transform();
     reinterpret_cast<vq::graphics::transform::PerspectiveProjectionTransform&>(
