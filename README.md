@@ -15,7 +15,6 @@ To clone and build this project use:
 ```
 git clone --recurse-submodules https://github.com/JulianKonowalski/filtering_after_shading.git
 cd filtering_after_shading
-git submodule update --init --recursive --remote
 cmake -G Ninja -B build -S . 
 cmake --build build
 ```
