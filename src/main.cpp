@@ -1,5 +1,4 @@
 #include <chrono>
-#include <iostream>
 #include <string>
 #include <vq/core/resource/ResourceManager.hpp>
 #include <vq/graphics/camera/PerspectiveCamera.hpp>
@@ -33,7 +32,6 @@ class WindowKeyHandler
         : m_camera(camera), m_move_state(0) {}
 
     void handle(vq::io::KeyEvent& event) noexcept override {
-        std::cout << "clicked\n";
         if (event.key == 'R' && event.action == 1) {
             vq::core::resource::ResourceManager::get_instance()
                 .get_resource<vq::graphics::shader::Shader>("pbr_master_shader")
