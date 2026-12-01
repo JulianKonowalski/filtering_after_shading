@@ -1,3 +1,5 @@
+#include <chrono>
+#include <iostream>
 #include <string>
 #include <vq/core/resource/ResourceManager.hpp>
 #include <vq/graphics/camera/PerspectiveCamera.hpp>
@@ -27,14 +29,123 @@ static const std::string s_base_resource_path = FAS_RESOURCE_PATH;
 class WindowKeyHandler
     : public vq::core::event::EventHandler<vq::io::KeyEvent> {
   public:
+    WindowKeyHandler(vq::graphics::camera::ICamera& camera)
+        : m_camera(camera), m_move_state(0) {}
+
     void handle(vq::io::KeyEvent& event) noexcept override {
-        if (event.key == 82 && event.action == 1) { // R key on press
+        std::cout << "clicked\n";
+        if (event.key == 'R' && event.action == 1) {
             vq::core::resource::ResourceManager::get_instance()
                 .get_resource<vq::graphics::shader::Shader>("pbr_master_shader")
                 .get()
                 .reload();
+        } else if (event.key == 'W') {
+            if (event.action == 1) {
+                m_move_state |=
+                    1 << static_cast<uint8_t>(MoveDirection::MOVE_FORWARD);
+            } else if (event.action == 0) {
+                m_move_state &=
+                    ~(1 << static_cast<uint8_t>(MoveDirection::MOVE_FORWARD));
+            }
+        } else if (event.key == 'A') {
+            if (event.action == 1) {
+                m_move_state |=
+                    1 << static_cast<uint8_t>(MoveDirection::MOVE_LEFT);
+            } else if (event.action == 0) {
+                m_move_state &=
+                    ~(1 << static_cast<uint8_t>(MoveDirection::MOVE_LEFT));
+            }
+        } else if (event.key == 'S') {
+            if (event.action == 1) {
+                m_move_state |=
+                    1 << static_cast<uint8_t>(MoveDirection::MOVE_BACKWARD);
+            } else if (event.action == 0) {
+                m_move_state &=
+                    ~(1 << static_cast<uint8_t>(MoveDirection::MOVE_BACKWARD));
+            }
+        } else if (event.key == 'D') {
+            if (event.action == 1) {
+                m_move_state |=
+                    1 << static_cast<uint8_t>(MoveDirection::MOVE_RIGHT);
+            } else if (event.action == 0) {
+                m_move_state &=
+                    ~(1 << static_cast<uint8_t>(MoveDirection::MOVE_RIGHT));
+            }
+        } else if (event.key == ' ') { // left CTRL
+            if (event.action == 1) {
+                m_move_state |= 1
+                                << static_cast<uint8_t>(MoveDirection::MOVE_UP);
+            } else if (event.action == 0) {
+                m_move_state &=
+                    ~(1 << static_cast<uint8_t>(MoveDirection::MOVE_UP));
+            }
+        } else if (event.key == 341) {
+            if (event.action == 1) {
+                m_move_state |=
+                    1 << static_cast<uint8_t>(MoveDirection::MOVE_DOWN);
+            } else if (event.action == 0) {
+                m_move_state &=
+                    ~(1 << static_cast<uint8_t>(MoveDirection::MOVE_DOWN));
+            }
         }
     }
+
+    void update(float delta_time) {
+        if (m_move_state &
+            (1 << static_cast<uint8_t>(MoveDirection::MOVE_FORWARD))) {
+            m_camera.get_translate_transform().translate_on_axis(
+                10.0f * delta_time,
+                m_camera.get_view_transform().get_front_vector());
+        }
+
+        if (m_move_state &
+            (1 << static_cast<uint8_t>(MoveDirection::MOVE_LEFT))) {
+            m_camera.get_translate_transform().translate_on_axis(
+                -10.0f * delta_time,
+                m_camera.get_view_transform().get_right_vector());
+        }
+
+        if (m_move_state &
+            (1 << static_cast<uint8_t>(MoveDirection::MOVE_BACKWARD))) {
+            m_camera.get_translate_transform().translate_on_axis(
+                -10.0f * delta_time,
+                m_camera.get_view_transform().get_front_vector());
+        }
+
+        if (m_move_state &
+            (1 << static_cast<uint8_t>(MoveDirection::MOVE_RIGHT))) {
+            m_camera.get_translate_transform().translate_on_axis(
+                10.0f * delta_time,
+                m_camera.get_view_transform().get_right_vector());
+        }
+
+        if (m_move_state &
+            (1 << static_cast<uint8_t>(MoveDirection::MOVE_UP))) {
+            m_camera.get_translate_transform().translate_on_axis(
+                5.0f * delta_time,
+                vq::graphics::transform::ITransform::s_world_up);
+        }
+
+        if (m_move_state &
+            (1 << static_cast<uint8_t>(MoveDirection::MOVE_DOWN))) {
+            m_camera.get_translate_transform().translate_on_axis(
+                -5.0f * delta_time,
+                vq::graphics::transform::ITransform::s_world_up);
+        }
+    }
+
+  private:
+    enum class MoveDirection : uint8_t {
+        MOVE_FORWARD  = 0,
+        MOVE_LEFT     = 1,
+        MOVE_BACKWARD = 2,
+        MOVE_RIGHT    = 3,
+        MOVE_UP       = 4,
+        MOVE_DOWN     = 5
+    };
+
+    vq::graphics::camera::ICamera& m_camera;
+    uint8_t m_move_state;
 };
 
 class WindowMouseHandler
@@ -127,10 +238,13 @@ int main(void) {
         "world_transform_node");
 
     vq::graphics::scene_graph::Scene scene;
-    vq::graphics::camera::PerspectiveCamera camera;
+    vq::graphics::camera::PerspectiveCamera camera(
+        40.0f, 100.0f, 0.1f,
+        static_cast<float>(window.get_specification().width) /
+            static_cast<float>(window.get_specification().height));
     vq::graphics::renderer::Renderer renderer;
 
-    WindowKeyHandler key_handler;
+    WindowKeyHandler key_handler(camera);
     WindowMouseHandler mouse_handler(camera);
     window.attach_event_handler(key_handler);
     window.attach_event_handler(mouse_handler);
@@ -143,16 +257,25 @@ int main(void) {
             static_cast<float>(window.get_specification().height));
 
     world_transform_node.attach_child(&geometry_node);
+    world_transform_node.get_scale_transform().scale(glm::vec3(10.0f));
+    world_transform_node.get_rotate_transform().rotate_on_axis_degrees(
+        -90.0f, vq::graphics::transform::ITransform::s_world_right);
     world_transform_node.get_translate_transform().translate_on_axis(
-        10.0f, vq::graphics::transform::ITransform::s_world_front);
+        -2.0f, vq::graphics::transform::ITransform::s_world_up);
     scene.get_root_node()->attach_child(&world_transform_node);
 
+    auto frame_start_time = std::chrono::high_resolution_clock::now();
     while (!window.should_close()) {
+        auto now = std::chrono::high_resolution_clock::now();
+        auto time_delta =
+            std::chrono::duration<float>(now - frame_start_time).count();
+        frame_start_time = now;
+
         window.update();
+        key_handler.update(time_delta);
         renderer.render(scene, camera);
-        world_transform_node.get_rotate_transform().rotate_euler_degrees(
-            {0.0, 0.01, 0.0});
     }
+
     window.close();
 }
 
