@@ -167,6 +167,8 @@ class WindowMouseHandler
     vq::graphics::camera::ICamera& m_camera;
 };
 
+#include <iostream>
+
 class WindowResizeHandler
     : public vq::core::event::EventHandler<vq::io::WindowResizeEvent> {
   public:
@@ -175,6 +177,8 @@ class WindowResizeHandler
         : m_renderer(renderer), m_camera(camera) {}
 
     void handle(vq::io::WindowResizeEvent& event) noexcept override {
+        std::cout << "Resize event: " << event.width << " " << event.height
+                  << "\n";
         m_camera.get_projection_transform().set_viewport_aspect_ratio(
             static_cast<float>(event.width) / static_cast<float>(event.height));
         m_renderer.set_viewport_width(event.width);
@@ -259,7 +263,8 @@ int main(void) {
         40.0f, 100.0f, 0.1f,
         static_cast<float>(window.get_specification().width) /
             static_cast<float>(window.get_specification().height));
-    vq::graphics::renderer::Renderer renderer;
+    vq::graphics::renderer::Renderer renderer(
+        window.get_specification().width, window.get_specification().height);
 
     WindowKeyHandler key_handler(camera);
     WindowMouseHandler mouse_handler(camera);
