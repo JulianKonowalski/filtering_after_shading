@@ -209,6 +209,43 @@ int main(void) {
         "brick_ambient_occlusion",
         s_base_resource_path + "textures/brick_ambient_occlusion.jpg");
 
+    auto albedo_texture_handle =
+        resource_manager.get_resource<vq::graphics::texture::Texture2D>(
+            "brick_albedo");
+    auto metallic_texture_handle =
+        resource_manager.get_resource<vq::graphics::texture::Texture2D>(
+            "brick_metallic");
+    auto normal_texture_handle =
+        resource_manager.get_resource<vq::graphics::texture::Texture2D>(
+            "brick_normal");
+    auto roughness_texture_handle =
+        resource_manager.get_resource<vq::graphics::texture::Texture2D>(
+            "brick_roughness");
+    auto ambient_occlusion_texture_handle =
+        resource_manager.get_resource<vq::graphics::texture::Texture2D>(
+            "brick_ambient_occlusion");
+
+    albedo_texture_handle.get().set_filter_min(
+        vq::graphics::texture::TextureFilterType::NEAREST);
+    albedo_texture_handle.get().set_filter_mag(
+        vq::graphics::texture::TextureFilterType::NEAREST);
+    metallic_texture_handle.get().set_filter_min(
+        vq::graphics::texture::TextureFilterType::NEAREST);
+    metallic_texture_handle.get().set_filter_mag(
+        vq::graphics::texture::TextureFilterType::NEAREST);
+    normal_texture_handle.get().set_filter_min(
+        vq::graphics::texture::TextureFilterType::NEAREST);
+    normal_texture_handle.get().set_filter_mag(
+        vq::graphics::texture::TextureFilterType::NEAREST);
+    roughness_texture_handle.get().set_filter_min(
+        vq::graphics::texture::TextureFilterType::NEAREST);
+    roughness_texture_handle.get().set_filter_mag(
+        vq::graphics::texture::TextureFilterType::NEAREST);
+    ambient_occlusion_texture_handle.get().set_filter_min(
+        vq::graphics::texture::TextureFilterType::NEAREST);
+    ambient_occlusion_texture_handle.get().set_filter_mag(
+        vq::graphics::texture::TextureFilterType::NEAREST);
+
     auto test_geometry_handle =
         resource_manager.get_resource<vq::graphics::geometry::Geometry>(
             "test_geometry");
