@@ -208,6 +208,8 @@ int main(void) {
     resource_manager.load_resource<vq::graphics::texture::Texture2D>(
         "brick_ambient_occlusion",
         s_base_resource_path + "textures/brick_ambient_occlusion.jpg");
+    resource_manager.load_resource<vq::graphics::texture::Texture2D>(
+        "blue_noise_map", std::string(FAS_RESOURCE_PATH) + "textures/blue_noise.png");
 
     auto albedo_texture_handle =
         resource_manager.get_resource<vq::graphics::texture::Texture2D>(
@@ -224,6 +226,9 @@ int main(void) {
     auto ambient_occlusion_texture_handle =
         resource_manager.get_resource<vq::graphics::texture::Texture2D>(
             "brick_ambient_occlusion");
+    auto noise_texture_handle =
+            resource_manager.get_resource<vq::graphics::texture::Texture2D>(
+                "blue_noise_map");
 
     albedo_texture_handle.get().set_filter_min(
         vq::graphics::texture::TextureFilterType::NEAREST);
@@ -244,6 +249,10 @@ int main(void) {
     ambient_occlusion_texture_handle.get().set_filter_min(
         vq::graphics::texture::TextureFilterType::NEAREST);
     ambient_occlusion_texture_handle.get().set_filter_mag(
+        vq::graphics::texture::TextureFilterType::NEAREST);
+    noise_texture_handle.get().set_filter_min(
+        vq::graphics::texture::TextureFilterType::NEAREST);
+    noise_texture_handle.get().set_filter_mag(
         vq::graphics::texture::TextureFilterType::NEAREST);
 
     auto test_geometry_handle =
